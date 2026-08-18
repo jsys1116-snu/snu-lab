@@ -3,6 +3,9 @@ import Image from "next/image";
 import type { Metadata } from "next";
 import "./globals.css";
 
+// CSP nonce는 응답마다 달라지므로 정적 HTML을 재사용하지 않고 요청마다 렌더링한다.
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "μNOEL",
   description: "Micro & Nano Opto-Electronics Laboratory (μNOEL)",
