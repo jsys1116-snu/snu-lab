@@ -56,7 +56,19 @@ export async function getPublications(): Promise<PublicationList> {
       throw error;
     }
 
-    return (data ?? []) as PublicationList;
+    const databasePublications = (data ?? []) as PublicationList;
+    const store = await loadPublicationStore();
+    const databaseDois = new Set(
+      databasePublications
+        .map((publication) => publication.doi?.replace(/^https?:\/\/doi\.org\//i, '').toLowerCase())
+        .filter(Boolean)
+    );
+    const missingLocalPublications = store.publications.filter((publication) => {
+      const doi = publication.doi?.replace(/^https?:\/\/doi\.org\//i, '').toLowerCase();
+      return doi ? !databaseDois.has(doi) : !databasePublications.some((item) => item.id === publication.id);
+    });
+
+    return [...missingLocalPublications, ...databasePublications];
   } catch {
     try {
       const store = await loadPublicationStore();
