@@ -46,38 +46,8 @@ async function loadPublicationStore(): Promise<PublicationStore> {
 }
 
 export async function getPublications(): Promise<PublicationList> {
-  try {
-    const { data, error } = await supabase
-      .from('publications')
-      .select('*')
-      .order('id', { ascending: false });
-
-    if (error) {
-      throw error;
-    }
-
-    const databasePublications = (data ?? []) as PublicationList;
-    const store = await loadPublicationStore();
-    const databaseDois = new Set(
-      databasePublications
-        .map((publication) => publication.doi?.replace(/^https?:\/\/doi\.org\//i, '').toLowerCase())
-        .filter(Boolean)
-    );
-    const missingLocalPublications = store.publications.filter((publication) => {
-      const doi = publication.doi?.replace(/^https?:\/\/doi\.org\//i, '').toLowerCase();
-      return doi ? !databaseDois.has(doi) : !databasePublications.some((item) => item.id === publication.id);
-    });
-
-    return [...missingLocalPublications, ...databasePublications];
-  } catch {
-    try {
-      const store = await loadPublicationStore();
-      return store.publications;
-    } catch {
-      // Final fallback if both Supabase and JSON are unavailable
-      return loadBibtex();
-    }
-  }
+  const store = await loadPublicationStore();
+  return store.publications;
 }
 
 export async function getNewsList(): Promise<NewsMeta[]> {
